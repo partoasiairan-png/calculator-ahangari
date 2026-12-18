@@ -8,13 +8,15 @@ jobs:
   build:
     runs-on: ubuntu-22.04
 
-    env:
-      ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
-      ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
-
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -25,15 +27,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk \
+            git zip unzip \
             autoconf libtool pkg-config \
             zlib1g-dev libncurses5-dev \
             libncursesw5-dev cmake \
             libffi-dev libssl-dev libltdl-dev
 
-      - name: Prepare Android SDK
-        run: |
-          mkdir -p "$ANDROID_SDK_ROOT"
+      - name: Check Java
+        run: java -version
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
@@ -53,8 +54,7 @@ jobs:
           pip install buildozer cython==0.29.36
 
       - name: Build APK
-        run: |
-          buildozer -v android debug
+        run: buildozer -v android debug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
