@@ -1,5 +1,4 @@
 
-
 name: Build Android APK
 
 on:
@@ -8,6 +7,10 @@ on:
 jobs:
   build:
     runs-on: ubuntu-22.04
+
+    env:
+      ANDROID_SDK_ROOT: /home/runner/.buildozer/android/platform/android-sdk
+      ANDROID_HOME: /home/runner/.buildozer/android/platform/android-sdk
 
     steps:
       - name: Checkout source
@@ -28,11 +31,21 @@ jobs:
             libncursesw5-dev cmake \
             libffi-dev libssl-dev libltdl-dev
 
-      - name: Install Android SDK Build Tools
+      - name: Prepare Android SDK
         run: |
-          yes | sudo apt-get install -y android-sdk || true
-          mkdir -p "$HOME/.buildozer/android/platform"
-          mkdir -p "$HOME/.buildozer/android/platform/android-sdk"
+          mkdir -p "$ANDROID_SDK_ROOT"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
+
+      - name: Fix sdkmanager path
+        run: |
+          SDKMANAGER="$(find "$ANDROID_SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          test -n "$SDKMANAGER"
+          mkdir -p "$ANDROID_SDK_ROOT/tools/bin"
+          ln -sf "$SDKMANAGER" "$ANDROID_SDK_ROOT/tools/bin/sdkmanager"
 
       - name: Install Buildozer
         run: |
